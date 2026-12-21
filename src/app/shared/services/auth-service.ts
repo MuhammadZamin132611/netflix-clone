@@ -106,9 +106,13 @@ export class AuthService {
         return this.http.get(this.apiUrl + '/current-user');
     }
 
-    logout(){
+    logout() {
         localStorage.removeItem('token');
         this.currentUserSubject.next(null);
         this.router.navigate(['/']);
+    }
+
+    changePassword(changePasswordData: any) {
+        return this.http.put(this.apiUrl + '/change-password', changePasswordData);
     }
 }
