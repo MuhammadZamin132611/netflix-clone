@@ -37,27 +37,71 @@ export class MediaService {
         )
     }
 
-    getaMediaUrl(mediaValue: any, type: 'image' | 'video', options?: { userCache?: boolean; }): string | null {
+    // getaMediaUrl(mediaValue: any, type: 'image' | 'video', options?: { useCache?: boolean; }): string | null {
+    //     let value = mediaValue;
+    //     if (type === 'image' && mediaValue && typeof mediaValue === 'object' && mediaValue.poster) {
+    //         value = mediaValue.poster;
+    //     }
+
+    //     if (!value) {
+    //         return null;
+    //     }
+
+    //     let uuid = value;
+    //     if (value.includes(`/${type}/`)) {
+    //         uuid = value.substring(value.lastIndex('/') + 1);
+    //     }
+
+    //     if (options?.useCache && type === 'image' && this.imageCache.has(uuid)) {
+    //         return this.imageCache.get(uuid)!;
+    //     }
+
+    //     if (uuid.startWith('blob: ') || uuid.startWith('data:')) {
+    //         return uuid;
+    //     }
+
+    //     const token = this.authService.getToken();
+    //     if (!token) {
+    //         console.log(`No token found for ${type} loading`);
+    //         return null;
+    //     }
+
+    //     const authenticatedUrl = `${this.apiUrl}/${type}/${uuid}?token=${encodeURIComponent(token)}`;
+
+    //     if(options?.useCache && type === 'image'){
+    //         this.imageCache.set(uuid, authenticatedUrl);
+    //     }
+
+    //     return authenticatedUrl;
+
+    // }
+
+    getaMediaUrl(
+        mediaValue: any,
+        type: 'image' | 'video',
+        options?: { useCache?: boolean }
+    ): string | null {
         let value = mediaValue;
+
         if (type === 'image' && mediaValue && typeof mediaValue === 'object' && mediaValue.poster) {
             value = mediaValue.poster;
         }
 
-        if (!value) {
+        if (!value || typeof value !== 'string') {
             return null;
         }
 
+        if (value.startsWith('blob:') || value.startsWith('data:')) {
+            return value;
+        }
+
         let uuid = value;
-        if (value.includes(`/${type}`)) {
-            uuid = value.substring(value.lastIndex('/') + 1);
+        if (value.includes(`/${type}/`)) {
+            uuid = value.substring(value.lastIndexOf('/') + 1);
         }
 
-        if (options?.userCache && type === 'image' && this.imageCache.has(uuid)) {
+        if (options?.useCache && type === 'image' && this.imageCache.has(uuid)) {
             return this.imageCache.get(uuid)!;
-        }
-
-        if (uuid.startWith('blob: ') || uuid.startWith('data:')) {
-            return uuid;
         }
 
         const token = this.authService.getToken();
@@ -66,13 +110,12 @@ export class MediaService {
             return null;
         }
 
-        const authenticatedUrl = `${this.apiUrl}/${type}/${uuid}?=token=${encodeURIComponent(token)}`;
+        const authenticatedUrl = `${this.apiUrl}/${type}/${uuid}?token=${encodeURIComponent(token)}`;
 
-        if(options?.userCache && type === 'image'){
+        if (options?.useCache && type === 'image') {
             this.imageCache.set(uuid, authenticatedUrl);
         }
 
         return authenticatedUrl;
-
     }
 }

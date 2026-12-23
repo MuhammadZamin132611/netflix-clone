@@ -26,7 +26,7 @@ export class VideoService {
     }
 
     updateVideoByAdmin(id: string | number, data: any) {
-        return this.http.put(this.apiUrlAdmin + '/', id, data);
+        return this.http.put(this.apiUrlAdmin + '/' + id, data);
     }
 
     deleteVideoByAdmin(id: string | number) {
@@ -34,7 +34,9 @@ export class VideoService {
     }
 
     setPublishedByAdmin(id: string | number, published: boolean) {
-        return this.http.patch(this.apiUrlAdmin + '/' + id + '/publish?value=' + published, {});
+        return this.http.patch(`${this.apiUrlAdmin}/${id}/publish`, {}, {
+            params: { value: String(!!published) }
+        });
     }
 
     getStatsByAdmin() {
@@ -53,7 +55,7 @@ export class VideoService {
         return this.http.get(this.apiUrl + '/published', { params });
     }
 
-    getFeaturedVideos(){
+    getFeaturedVideos() {
         return this.http.get(this.apiUrl + '/featured');
     }
 }
