@@ -13,23 +13,23 @@
         </div>
         }
 
-        @if(!loading && success){
-        <div class="success-containeer">
+        @if (!loading && success) {
+        <div class="success-container">
             <mat-icon class="success-icon">check_circle</mat-icon>
             <h1>Email verified!</h1>
-            <p class="message">{{message}}</p>
+            <p class="message">{{ message }}</p>
             <button mat-flat-button class="action-btn" routerLink="/login">Go to Login</button>
         </div>
         }
 
-        @if(!loading && !success){
+        @if (!loading && !success) {
         <div class="error-container">
             <mat-icon class="error-icon">error_outline</mat-icon>
             <h1>Verification Failed!</h1>
-            <p class="message">{{message}}</p>
+            <p class="message">{{ message }}</p>
             <div class="actions">
                 <button mat-flat-button class="action-btn" routerLink="/login">Go to Login</button>
-                <p class="resend-info">You can request a new verification email for the login page.</p>
+                <p class="resend-info">You can request a new verification email from the login page.</p>
             </div>
         </div>
         }
