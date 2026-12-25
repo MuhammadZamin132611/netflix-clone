@@ -1,4 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, Inject, inject } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { UserService } from '../../../shared/services/user-service';
+import { NotificationService } from '../../../shared/services/notification-service';
+import { ErrorHandlerService } from '../../../shared/services/error-handler-service';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-manage-user',
@@ -6,4 +11,61 @@ import { Component } from '@angular/core';
   styleUrl: './manage-user.css',
   templateUrl: './manage-user.html',
 })
-export class ManageUser {}
+export class ManageUser {
+
+  userForm!: FormGroup;
+  creating: boolean = false;
+  hidePassword: boolean = true;
+  isEditMode: boolean = false;
+
+  private fb = inject(FormBuilder);
+  private userService = inject(UserService);
+  private notification = inject(NotificationService);
+  private errorHandlerService = inject(ErrorHandlerService);
+  public dialogRef = inject(MatDialogRef<ManageUser>);
+
+
+  constructor(@Inject(MAT_DIALOG_DATA) public data: any) {
+    this.isEditMode = data.mode === 'edit';
+
+    this.userForm = this.fb.group({
+      fullName: [data.user?.fullName || '', [Validators.required, Validators.minLength(2)]],
+      email: [data.user?.email || '', [Validators.required, Validators.email]],
+      password: ['', this.isEditMode ? [] : [Validators.required, Validators.minLength(6)]],
+      role: [data.user?.role || 'USER', [Validators.required]],
+    });
+  }
+
+  onCancel() {
+    this.dialogRef.close();
+  }
+
+  onSave() {
+    this.creating = true;
+    const formData = this.userForm.value;
+
+    const data = {
+      email: formData.email?.trim().toLowerCase(),
+      password: formData.password,
+      fullName: formData.fullName,
+      role: formData.role
+    }
+
+    const op$ = this.isEditMode
+      ? this.userService.updateUser(this.data.user.id, data)
+      : this.userService.createUser(data);
+
+    op$.subscribe({
+      next: (response: any) => {
+        this.creating = false;
+        this.notification.success(response?.message);
+        this.dialogRef.close(true);
+      },
+      error: (err: any) => {
+        this.creating = false;
+        this.errorHandlerService.handle(err, 'Failed to save user.');
+      }
+    })
+  }
+
+}

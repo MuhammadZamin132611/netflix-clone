@@ -19,7 +19,7 @@ export class UserList implements OnInit {
   currentUserEmail: string | null = null;
   searchQuery: string = '';
 
-  pageSize: number = 1;
+  pageSize: number = 10;
   currentPage: number = 0;
   totalPage: number = 0;
   totalUser: number = 0;
